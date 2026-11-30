@@ -5,59 +5,26 @@ import { SlotProgress } from "@/components/ui/SlotProgress";
 import { PaintBackdrop } from "@/components/landing/PaintBackdrop";
 import { Countdown } from "@/components/landing/Countdown";
 import { FactCard } from "@/components/landing/FactCard";
-import { ActivityCard } from "@/components/landing/ActivityCard";
 import { TicketCard } from "@/components/landing/TicketCard";
 import { CookingHero } from "@/components/landing/CookingHero";
 import { EventTile } from "@/components/events/EventTile";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { getSlotAvailability } from "@/lib/slots";
+import { getSlotAvailability, getShowAvailability } from "@/lib/slots";
 import { upcomingEvents, pastEvents } from "@/lib/events";
-import { EVENT, PRICING_TIERS, isEarlyBird, pricing } from "@/lib/constants";
+import { EVENT, EXPERIENCE, PRICING, ROUTE } from "@/lib/constants";
 import { formatPkr } from "@/lib/format";
 import { businessChatLink } from "@/lib/whatsapp";
 
-// Keep the seat counts — and the early-bird price — reasonably live without
-// hitting Supabase on every visit.
+// Keep the seat counts reasonably live without hitting Supabase on every visit.
 export const revalidate = 30;
 
 const MARQUEE_WORDS = [
-  "BEDAZZLE",
-  "RHINESTONES",
-  "20 SEATS ONLY",
-  "GO FLOUR GULBERG",
-  "28 NOV 2026",
-];
-
-const WHAT_HAPPENS = [
-  {
-    emoji: "💎",
-    title: "Bedazzle",
-    description:
-      "Rhinestones, pearls and studs, and three hours to cover something plain until it catches the light.",
-    accent: "from-hue-pink to-hue-coral",
-  },
-  {
-    emoji: "🪡",
-    title: "Learn the trick",
-    description:
-      "Placement, patterns, and setting stones properly — so they're still on next week, not on the floor.",
-    accent: "from-hue-sky to-rz-purple-400",
-  },
-  {
-    emoji: "🧑‍🤝‍🧑",
-    title: "Twenty people",
-    description:
-      "One long table and a room capped at twenty, small enough that you leave actually knowing everyone.",
-    accent: "from-hue-yellow to-hue-mint",
-  },
-  {
-    emoji: "☕",
-    title: "Eat, drink, sparkle",
-    description:
-      "Refreshments are on us at Go Flour, and whatever you bedazzle leaves with you at six.",
-    accent: "from-hue-mint to-hue-sky",
-  },
+  "NEELUM VALLEY",
+  "ARANGKEL",
+  "SHARDA",
+  "40 SEATS ONLY",
+  "17–20 DEC 2026",
 ];
 
 /** Last word cool, the rest warm — reads as one wordmark for any event name. */
@@ -143,19 +110,23 @@ export default async function Home() {
   }
 
   const { taken, total } = await getSlotAvailability();
+  const pickups = await getShowAvailability();
   const soldOut = taken >= total;
-  const early = isEarlyBird();
-  const tier = pricing();
 
   const facts = [
-    { emoji: "📅", label: "Date", value: onSale.dateLabel, note: EVENT.dayLabel },
-    { emoji: "⏰", label: "Time", value: onSale.timeLabel, note: "Three hours" },
-    { emoji: "📍", label: "Location", value: onSale.locationLabel },
+    { emoji: "📅", label: "Dates", value: onSale.dateLabel, note: EVENT.dayLabel },
+    {
+      emoji: "🚌",
+      label: "Departure",
+      value: "9:00 PM, 17 Dec",
+      note: "Lahore · Islamabad 5:00 AM",
+    },
+    { emoji: "📍", label: "Where", value: onSale.locationLabel },
     {
       emoji: "🎟",
       label: "Passes",
-      value: `From ${tier.single.toLocaleString("en-PK")} PKR`,
-      note: early ? `Until ${EVENT.earlyBirdShort}` : "Solo or duo",
+      value: `From ${PRICING.single.toLocaleString("en-PK")} PKR`,
+      note: "Solo or two",
     },
   ].filter((f): f is typeof f & { value: string } => Boolean(f.value));
 
@@ -204,18 +175,12 @@ export default async function Home() {
             </div>
 
             <p className="mt-5 flex flex-wrap gap-2 justify-center md:justify-start">
-              {early ? (
-                <span className="chip border-hue-mint/50 text-hue-mint">
-                  {`💜 Early bird ${formatPkr(
-                    PRICING_TIERS.earlyBird.single
-                  )} — until ${EVENT.earlyBirdLabel}`}
-                </span>
-              ) : (
-                <span className="chip border-rz-amber-400/50 text-rz-amber-400">
-                  {`🎟 ${formatPkr(PRICING_TIERS.regular.single)} — early bird closed`}
-                </span>
-              )}
-              <span className="chip">{`💎 ${EVENT.totalSlots} seats only`}</span>
+              <span className="chip border-hue-mint/50 text-hue-mint">
+                {`🎟 ${formatPkr(PRICING.single)} solo · ${formatPkr(
+                  PRICING.couple
+                )} for two`}
+              </span>
+              <span className="chip">{`🏔 ${EVENT.totalSlots} seats only`}</span>
             </p>
 
             <p className="mt-4 text-sm text-rz-cream/60">
@@ -261,60 +226,81 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-6 py-8 md:py-12">
         <div className="grid md:grid-cols-2 gap-5">
           <GlassCard className="p-6">
-            <p className="text-sm text-rz-cream/70 mb-3">Stones come out in…</p>
+            <p className="text-sm text-rz-cream/70 mb-3">Bus leaves in…</p>
             <Countdown target={EVENT.startsAt} />
           </GlassCard>
 
           <GlassCard className="p-6 flex flex-col justify-center">
             <SlotProgress taken={taken} total={total} />
             <p className="mt-3 text-xs text-rz-cream/55">
-              {`${total} seats, one session — ${EVENT.timeLabel} at ${EVENT.locationLabel}.`}
+              {`${total} seats on the trip, shared across both pickup points.`}
             </p>
           </GlassCard>
         </div>
 
-        {/* The price ladder: whichever tier is live gets the ring. */}
+        {/* Where you board. Both pickups draw on the same 40 seats. */}
         <div className="mt-5 grid sm:grid-cols-2 gap-4">
-          <GlassCard
-            className={`p-6 flex items-center justify-between gap-4 ${
-              early ? "ring-1 ring-hue-mint/50" : "opacity-55"
-            }`}
-          >
-            <div className="min-w-0">
-              <p className="font-display text-2xl font-extrabold leading-tight">
-                {formatPkr(PRICING_TIERS.earlyBird.single)}
-              </p>
-              <p className="text-sm text-rz-cream/70 mt-1">
-                {`Early bird · book by ${EVENT.earlyBirdLabel}`}
-              </p>
-            </div>
-            <span
-              className={`chip text-xs shrink-0 ${
-                early ? "border-hue-mint/40 text-hue-mint" : "text-rz-cream/50"
+          {pickups.map((pickup) => (
+            <GlassCard
+              key={pickup.id}
+              className={`p-6 flex items-center justify-between gap-4 ${
+                pickup.soldOut ? "opacity-60" : ""
               }`}
             >
-              {early ? "Live now" : "Closed"}
-            </span>
-          </GlassCard>
-
-          <GlassCard
-            className={`p-6 flex items-center justify-between gap-4 ${
-              early ? "opacity-70" : "ring-1 ring-rz-amber-400/50"
-            }`}
-          >
-            <div className="min-w-0">
-              <p className="font-display text-2xl font-extrabold leading-tight">
-                {formatPkr(PRICING_TIERS.regular.single)}
-              </p>
-              <p className="text-sm text-rz-cream/70 mt-1">
-                {`Regular · from ${EVENT.regularFromLabel}`}
-              </p>
-            </div>
-            <span className="chip text-xs shrink-0 border-rz-amber-400/40 text-rz-amber-400">
-              {early ? "Price goes up" : "Live now"}
-            </span>
-          </GlassCard>
+              <div className="min-w-0">
+                <p className="font-display text-xl font-extrabold leading-tight">
+                  {pickup.emoji} {pickup.label}
+                </p>
+                <p className="text-sm text-rz-cream/70 mt-1">{pickup.note}</p>
+              </div>
+              <span
+                className={`chip text-xs shrink-0 ${
+                  pickup.soldOut
+                    ? "text-rz-cream/50"
+                    : pickup.remaining <= 10
+                    ? "border-rz-amber-400/50 text-rz-amber-400"
+                    : "border-hue-mint/40 text-hue-mint"
+                }`}
+              >
+                {pickup.soldOut ? "Full" : `${pickup.remaining} seats left`}
+              </span>
+            </GlassCard>
+          ))}
         </div>
+      </section>
+
+      {/* -------------------------------------------------------------- Route */}
+      <section className="mx-auto max-w-6xl px-6 pb-4">
+        <GlassCard className="relative overflow-hidden p-7 sm:p-9">
+          <span
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-hue-sky via-rz-purple-400 to-hue-mint"
+          />
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-center">
+            Where we&apos;re going
+          </h2>
+          <p className="mt-3 text-center text-rz-cream/70">
+            {`${ROUTE.length} stops, Lahore to the top of the valley and back.`}
+          </p>
+
+          <ol className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
+            {ROUTE.map((stop, i) => (
+              <li key={stop} className="flex items-center gap-2">
+                <span className="chip gap-2 text-sm">
+                  <span className="font-display text-xs font-bold text-rz-amber-400">
+                    {i + 1}
+                  </span>
+                  {stop}
+                </span>
+                {i < ROUTE.length - 1 && (
+                  <span aria-hidden className="text-hue-pink/70">
+                    →
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </GlassCard>
       </section>
 
       {/* ------------------------------------------------------------ Marquee */}
@@ -339,18 +325,24 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------- What happens */}
+      {/* --------------------------------------------------- The experience */}
       <section className="mx-auto max-w-6xl px-6 py-12 md:py-16">
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-center">
-          What goes down
+          The Rami ZeeZ Experience
         </h2>
         <p className="mt-3 text-center text-rz-cream/70">
-          {`Three hours, ${EVENT.totalSlots} seats, one very sparkly table.`}
+          The valley is the backdrop. This is what we bring with us.
         </p>
 
-        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {WHAT_HAPPENS.map((item) => (
-            <ActivityCard key={item.title} {...item} />
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {EXPERIENCE.map((item) => (
+            <GlassCard
+              key={item.label}
+              className="p-6 flex flex-col items-center text-center gap-3 transition duration-300 hover:-translate-y-1 hover:bg-white/[0.14]"
+            >
+              <span className="text-3xl">{item.emoji}</span>
+              <p className="font-display font-bold leading-snug">{item.label}</p>
+            </GlassCard>
           ))}
         </div>
       </section>
@@ -361,9 +353,7 @@ export default async function Home() {
           Pick your pass
         </h2>
         <p className="mt-3 text-center text-rz-cream/70">
-          {early
-            ? `Early-bird prices hold until ${EVENT.earlyBirdLabel} — after that every pass goes up.`
-            : "Early-bird pricing has closed — these are the prices at the table."}
+          {`Both pickups, same price — ${EVENT.totalSlots} seats across the trip.`}
         </p>
 
         <div className="mt-10 grid sm:grid-cols-2 gap-5">
@@ -371,45 +361,28 @@ export default async function Home() {
             emoji="👤"
             name="Solo"
             seats="1 seat"
-            price={tier.single}
+            price={PRICING.single}
             accent="from-hue-sky to-hue-mint"
-            tag={early ? "Early bird" : undefined}
-            note={
-              early
-                ? `${formatPkr(PRICING_TIERS.regular.single)} from ${
-                    EVENT.regularFromShort
-                  }`
-                : undefined
-            }
             perks={[
-              "Your seat at the table",
-              "Stones, studs and the full how-to",
-              "Refreshments included",
-              `${EVENT.locationLabel}, ${EVENT.dateShort}`,
+              "Your seat on the bus, both ways",
+              `${ROUTE.length} stops up the Neelum Valley`,
+              "Bedazzling, painting, board games, movie night",
+              `${EVENT.dateShort} · Lahore or Islamabad pickup`,
             ]}
           />
           <TicketCard
-            emoji="👬"
-            name="Duo"
-            seats="2 seats, side by side"
-            price={tier.duo}
+            emoji="❤️"
+            name="For Two"
+            seats="2 seats — couple or duo"
+            price={PRICING.couple}
             accent="from-hue-pink to-hue-yellow"
             highlight
-            tag="Best value"
-            note={`Saves PKR ${(tier.single * 2 - tier.duo).toLocaleString(
-              "en-PK"
-            )} against two solo passes${
-              early
-                ? ` · ${formatPkr(PRICING_TIERS.regular.duo)} from ${
-                    EVENT.regularFromShort
-                  }`
-                : ""
-            }`}
+            tag="For two"
             perks={[
-              "Two seats, one table",
-              "Stones, studs and the full how-to",
-              "Refreshments for both",
-              `${EVENT.locationLabel}, ${EVENT.dateShort}`,
+              "Two seats, travelling together",
+              `${ROUTE.length} stops up the Neelum Valley`,
+              "Bedazzling, painting, board games, movie night",
+              `${EVENT.dateShort} · Lahore or Islamabad pickup`,
             ]}
           />
         </div>
@@ -425,18 +398,16 @@ export default async function Home() {
         <GlassCard strong className="relative overflow-hidden p-8 sm:p-10">
           <span
             aria-hidden
-            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-hue-pink via-hue-sky to-hue-mint"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-hue-sky via-rz-purple-400 to-hue-mint"
           />
           <h2 className="font-display text-2xl sm:text-3xl font-bold mb-3">
-            {soldOut ? "All twenty seats are gone 🙌" : "Grab a seat 💎"}
+            {soldOut ? "The bus is full 🙌" : "Grab a seat 🏔"}
           </h2>
           <p className="text-rz-cream/75 mb-8">
             {`${onSale.dateLabel} · ${onSale.timeLabel} · ${onSale.locationLabel}.`}
             {soldOut
               ? " Message us and we'll let you know if one frees up."
-              : early
-              ? ` Only ${total} seats, and the price goes up after ${EVENT.earlyBirdLabel}.`
-              : ` Only ${total} seats, and they go in a day or two.`}
+              : ` Only ${total} seats, and December fills fast.`}
           </p>
           <Link href="/book" className="btn-primary text-base">
             {soldOut ? "🎟 Join the waitlist" : "🎟 Book Your Seat"}

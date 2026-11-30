@@ -5,7 +5,7 @@ import { getBookingByRef } from "@/lib/bookings-server";
 import { generateQrDataUrl } from "@/lib/qr";
 import { daysUntil } from "@/lib/countdown";
 import { customerToBusinessLink } from "@/lib/whatsapp";
-import { EVENT, showTimeLabel } from "@/lib/constants";
+import { EVENT, showTimeFull } from "@/lib/constants";
 import { formatPkr } from "@/lib/format";
 import { getEarnedBadges } from "@/lib/badges";
 import { getSiteOrigin } from "@/lib/site-url";
@@ -76,13 +76,13 @@ export default async function ConfirmationPage({
 
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-rz-cream/60">📅 Date</span>
+            <span className="text-rz-cream/60">📅 Dates</span>
             <span className="font-semibold">{EVENT.dateLabel}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-rz-cream/60">⏰ Time</span>
+            <span className="text-rz-cream/60">🚌 Your pickup</span>
             <span className="font-semibold text-right">
-              {showTimeLabel(booking.show_time)}
+              {showTimeFull(booking.show_time)}
             </span>
           </div>
           <div className="flex justify-between">
@@ -92,10 +92,6 @@ export default async function ConfirmationPage({
           <div className="flex justify-between">
             <span className="text-rz-cream/60">💰 Amount</span>
             <span className="font-semibold">{formatPkr(booking.amount)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-rz-cream/60">☕ Refreshments</span>
-            <span className="font-semibold">Included</span>
           </div>
           {daysLeft > 0 && (
             <div className="flex justify-between">
@@ -111,11 +107,12 @@ export default async function ConfirmationPage({
         <ul className="space-y-1.5 text-sm text-rz-cream/80">
           {booking.group_type === "couple" && <li>❤️ Your Partner</li>}
           {booking.group_type === "duo" && <li>👬 Your Buddy</li>}
+          <li>🪪 Your CNIC</li>
+          <li>🧥 Warm clothes — it&apos;s December up there</li>
           <li>🎉 Good Vibes</li>
-          <li>💎 Something you want bedazzled</li>
         </ul>
         <p className="mt-4 text-xs text-rz-cream/50">
-          {`📍 ${EVENT.locationLabel} — exact directions shared before the workshop.`}
+          {`📍 ${EVENT.locationLabel} — exact pickup point shared before we leave.`}
         </p>
       </GlassCard>
 

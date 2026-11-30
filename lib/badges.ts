@@ -8,12 +8,12 @@ export function getEarnedBadges(booking: Booking): BadgeKey[] {
 
   if (
     new Date(booking.created_at).getTime() <
-    new Date(EVENT.earlyBirdEndsAt).getTime()
+    new Date(EVENT.earlyBirdCutoff).getTime()
   ) {
     earned.push("earlyBird");
   }
   if (booking.coffee_claimed) earned.push("coffeeLover");
-  earned.push("bedazzler");
+  earned.push("explorer");
   if (booking.group_type === "couple") earned.push("coupleGoals");
   if (booking.badges?.includes("quizChampion")) earned.push("quizChampion");
 

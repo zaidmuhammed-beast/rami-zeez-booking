@@ -21,7 +21,7 @@ export function BookingWizard() {
   const firstStep = SINGLE_SESSION ? 1 : 0;
   const stepLabels = SINGLE_SESSION
     ? ["Vibe", "You", "Payment"]
-    : ["Session", "Vibe", "You", "Payment"];
+    : ["Pickup", "Vibe", "You", "Payment"];
   const [step, setStep] = useState(firstStep);
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [screenshotError, setScreenshotError] = useState<string | null>(null);

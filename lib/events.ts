@@ -1,4 +1,4 @@
-import { EVENT, pricing } from "./constants";
+import { EVENT, EXPERIENCE, PRICING } from "./constants";
 
 export type EventStatus = "completed" | "booking_open" | "announced";
 
@@ -16,6 +16,8 @@ export type SiteEvent = {
   description: string;
   /** ISO date (YYYY-MM-DD) when it's locked in. Undated events sort last. */
   date?: string;
+  /** Last day, for events that run over several. Defaults to `date`. */
+  endDate?: string;
   /** Fact rows are only rendered for the details that are actually known. */
   dateLabel?: string;
   timeLabel?: string;
@@ -89,30 +91,43 @@ export const EVENTS: SiteEvent[] = [
   {
     slug: "bedazzle-workshop",
     emoji: "💎",
-    name: EVENT.name,
-    tagline: EVENT.tagline,
+    // Its own details, not EVENT's — EVENT always points at what's on sale now.
+    name: "Bedazzle Workshop",
+    tagline: "Bling & Connect",
     description:
-      "One long table, a pile of rhinestones, pearls and studs, and three hours to turn something plain into something that catches the light. Twenty seats, so the room stays small enough to actually talk.",
-    date: EVENT.date,
-    dateLabel: EVENT.dateLabel,
-    timeLabel: EVENT.timeLabel,
-    locationLabel: EVENT.locationLabel,
-    // A getter, so the price follows the early-bird cutoff instead of freezing
-    // at whatever it was when this module first loaded.
-    get priceLabel() {
-      const tier = pricing();
-      return `PKR ${tier.single.toLocaleString(
-        "en-PK"
-      )} solo · PKR ${tier.duo.toLocaleString("en-PK")} duo`;
-    },
+      "One long table, a pile of rhinestones, pearls and studs, and three hours to turn something plain into something that catches the light.",
+    date: "2026-11-28",
+    dateLabel: "28th November 2026",
+    timeLabel: "3:00 PM – 6:00 PM",
+    locationLabel: "Go Flour, Gulberg",
+    priceLabel: "PKR 2,200 solo · PKR 4,200 duo",
     activities: [
       "💎 Bedazzle",
       "🪡 Learn the technique",
       "🧑‍🤝‍🧑 Meet the room",
       "☕ Refreshments",
     ],
-    status: "booking_open",
+    status: "completed",
     accent: "from-hue-pink via-hue-sky to-hue-mint",
+  },
+  {
+    slug: "kashmir-tour",
+    emoji: "🏔",
+    name: EVENT.name,
+    tagline: EVENT.tagline,
+    description:
+      "Four days up the Neelum Valley — Muzaffarabad, Kutton, Keran, Sharda, Kel and Arangkel — with the whole Rami ZeeZ circus packed in the bus: bedazzling, canvas painting, board games, a movie night and sky lanterns.",
+    date: EVENT.date,
+    endDate: EVENT.endDate,
+    dateLabel: EVENT.dateLabel,
+    timeLabel: EVENT.timeLabel,
+    locationLabel: EVENT.locationLabel,
+    priceLabel: `PKR ${PRICING.single.toLocaleString(
+      "en-PK"
+    )} solo · PKR ${PRICING.couple.toLocaleString("en-PK")} for two`,
+    activities: EXPERIENCE.map((e) => `${e.emoji} ${e.label}`),
+    status: "booking_open",
+    accent: "from-hue-sky via-rz-purple-400 to-hue-mint",
     bookHref: "/book",
     showSlots: true,
   },
@@ -180,7 +195,8 @@ function todayInPakistan() {
 /** A dated event moves itself into the past once its day is over. */
 export function isPast(event: SiteEvent) {
   if (event.status === "completed") return true;
-  return Boolean(event.date && event.date < todayInPakistan());
+  const lastDay = event.endDate || event.date;
+  return Boolean(lastDay && lastDay < todayInPakistan());
 }
 
 export function getEvent(slug: string) {

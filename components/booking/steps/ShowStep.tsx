@@ -38,10 +38,10 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
   return (
     <div>
       <h2 className="font-display text-2xl font-bold text-center mb-1">
-        Pick your session
+        Where are you boarding?
       </h2>
       <p className="text-center text-rz-cream/70 mb-6">
-        {`${EVENT.dateLabel} · ${EVENT.locationLabel}.`}
+        {`${EVENT.dateLabel} · ${EVENT.locationLabel}. Seats are shared across both pickups.`}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
 
       {pickedShow && !pickedShow.soldOut && pickedShow.remaining <= 5 && (
         <p className="mt-4 text-center text-sm text-rz-amber-400">
-          {`🔥 Only ${pickedShow.remaining} seats left in this session.`}
+          {`🔥 Only ${pickedShow.remaining} seats left on the trip.`}
         </p>
       )}
 
