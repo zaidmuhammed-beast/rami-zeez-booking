@@ -12,7 +12,14 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getSlotAvailability, getShowAvailability } from "@/lib/slots";
 import { upcomingEvents, pastEvents } from "@/lib/events";
-import { EVENT, EXPERIENCE, PRICING, ROUTE } from "@/lib/constants";
+import {
+  EVENT,
+  EXPERIENCE,
+  INCLUDED,
+  LOWEST_PRICE,
+  PRICING,
+  ROUTE,
+} from "@/lib/constants";
 import { formatPkr } from "@/lib/format";
 import { businessChatLink } from "@/lib/whatsapp";
 
@@ -125,8 +132,8 @@ export default async function Home() {
     {
       emoji: "🎟",
       label: "Passes",
-      value: `From ${PRICING.single.toLocaleString("en-PK")} PKR`,
-      note: "Solo or two",
+      value: `From ${LOWEST_PRICE.toLocaleString("en-PK")} PKR`,
+      note: "Islamabad pickup",
     },
   ].filter((f): f is typeof f & { value: string } => Boolean(f.value));
 
@@ -176,9 +183,9 @@ export default async function Home() {
 
             <p className="mt-5 flex flex-wrap gap-2 justify-center md:justify-start">
               <span className="chip border-hue-mint/50 text-hue-mint">
-                {`🎟 ${formatPkr(PRICING.single)} solo · ${formatPkr(
-                  PRICING.couple
-                )} for two`}
+                {`🎟 Solo ${formatPkr(PRICING.lahore.single)} from Lahore · ${formatPkr(
+                  PRICING.islamabad.single
+                )} from Islamabad`}
               </span>
               <span className="chip">{`🏔 ${EVENT.totalSlots} seats only`}</span>
             </p>
@@ -252,6 +259,11 @@ export default async function Home() {
                   {pickup.emoji} {pickup.label}
                 </p>
                 <p className="text-sm text-rz-cream/70 mt-1">{pickup.note}</p>
+                <p className="text-sm text-rz-cream/90 mt-1">
+                  {`Solo ${formatPkr(PRICING[pickup.id].single)} · Couple ${formatPkr(
+                    PRICING[pickup.id].couple
+                  )}`}
+                </p>
               </div>
               <span
                 className={`chip text-xs shrink-0 ${
@@ -347,42 +359,85 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* --------------------------------------------------------- Included */}
+      <section className="mx-auto max-w-4xl px-6 pb-4">
+        <GlassCard className="relative overflow-hidden p-7 sm:p-9">
+          <span
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-hue-yellow via-hue-coral to-hue-pink"
+          />
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-center">
+            What&apos;s included
+          </h2>
+          <p className="mt-3 text-center text-rz-cream/70">
+            Food on us, both ways.
+          </p>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {INCLUDED.map((item) => (
+              <div
+                key={item.label}
+                className="glass rounded-2xl p-5 flex items-center gap-3 sm:flex-col sm:text-center"
+              >
+                <span className="text-3xl">{item.emoji}</span>
+                <p className="font-display font-bold leading-snug">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </section>
+
       {/* ------------------------------------------------------------ Tickets */}
-      <section id="tickets" className="mx-auto max-w-4xl px-6 pb-12 md:pb-16">
+      <section id="tickets" className="mx-auto max-w-5xl px-6 py-12 md:py-16">
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-center">
           Pick your pass
         </h2>
         <p className="mt-3 text-center text-rz-cream/70">
-          {`Both pickups, same price — ${EVENT.totalSlots} seats across the trip.`}
+          {`Prices below are from Lahore. Board at Islamabad and it's less — ${EVENT.totalSlots} seats across the trip.`}
         </p>
 
-        <div className="mt-10 grid sm:grid-cols-2 gap-5">
+        <div className="mt-10 grid sm:grid-cols-3 gap-5">
           <TicketCard
             emoji="👤"
             name="Solo"
             seats="1 seat"
-            price={PRICING.single}
+            price={PRICING.lahore.single}
+            note={`${formatPkr(PRICING.islamabad.single)} from Islamabad`}
             accent="from-hue-sky to-hue-mint"
             perks={[
               "Your seat on the bus, both ways",
+              "3 breakfasts, 2 dinners, refreshments",
               `${ROUTE.length} stops up the Neelum Valley`,
-              "Bedazzling, painting, board games, movie night",
-              `${EVENT.dateShort} · Lahore or Islamabad pickup`,
+            ]}
+          />
+          <TicketCard
+            emoji="👬"
+            name="Duo"
+            seats="2 seats — two friends"
+            price={PRICING.lahore.duo}
+            note={`${formatPkr(PRICING.islamabad.duo)} from Islamabad`}
+            accent="from-hue-yellow to-hue-mint"
+            highlight
+            tag="2 × solo"
+            perks={[
+              "Two seats, booked together",
+              "3 breakfasts, 2 dinners, refreshments",
+              `${ROUTE.length} stops up the Neelum Valley`,
             ]}
           />
           <TicketCard
             emoji="❤️"
-            name="For Two"
-            seats="2 seats — couple or duo"
-            price={PRICING.couple}
-            accent="from-hue-pink to-hue-yellow"
-            highlight
-            tag="For two"
+            name="Couple"
+            seats="2 seats — a couple"
+            price={PRICING.lahore.couple}
+            note={`${formatPkr(PRICING.islamabad.couple)} from Islamabad`}
+            accent="from-hue-pink to-hue-coral"
             perks={[
-              "Two seats, travelling together",
+              "Two seats, travelling as a pair",
+              "3 breakfasts, 2 dinners, refreshments",
               `${ROUTE.length} stops up the Neelum Valley`,
-              "Bedazzling, painting, board games, movie night",
-              `${EVENT.dateShort} · Lahore or Islamabad pickup`,
             ]}
           />
         </div>

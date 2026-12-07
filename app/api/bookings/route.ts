@@ -72,7 +72,11 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  const ticket = computeTicket(data.group_type, data.num_participants);
+  const ticket = computeTicket(
+    data.group_type,
+    data.num_participants,
+    data.show_time
+  );
 
   // Each show has its own capacity — check before taking a payment screenshot.
   const seating = await canSeat(data.show_time, data.num_participants);

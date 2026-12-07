@@ -68,7 +68,11 @@ export function BookingWizard() {
       return;
     }
 
-    const ticket = computeTicket(values.group_type, values.num_participants);
+    const ticket = computeTicket(
+      values.group_type,
+      values.num_participants,
+      values.show_time
+    );
 
     setIsSubmitting(true);
     try {

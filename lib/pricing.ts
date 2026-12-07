@@ -1,13 +1,22 @@
-import { PRICING, type GroupType } from "./constants";
+import { pricingFor, type GroupType } from "./constants";
 
-/** The server recomputes this on submit, so the amount is never client-set. */
-export function computeTicket(groupType: GroupType, numParticipants: number) {
+/**
+ * What this booking costs. The pickup point sets the rate, so the server
+ * recomputes it from the stored pickup rather than trusting the form.
+ */
+export function computeTicket(
+  groupType: GroupType,
+  numParticipants: number,
+  pickup: string | null | undefined
+) {
+  const tier = pricingFor(pickup);
+
   if (groupType === "couple") {
-    return { ticketType: "Couple Pass", amount: PRICING.couple };
+    return { ticketType: "Couple Pass", amount: tier.couple };
   }
   if (groupType === "duo") {
-    return { ticketType: "Duo Pass", amount: PRICING.duo };
+    return { ticketType: "Duo Pass", amount: tier.duo };
   }
   void numParticipants;
-  return { ticketType: "Single Pass", amount: PRICING.single };
+  return { ticketType: "Single Pass", amount: tier.single };
 }

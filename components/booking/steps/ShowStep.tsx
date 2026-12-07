@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useWatch } from "react-hook-form";
 import type { BookingFormValues } from "@/lib/booking-schema";
-import { EVENT, SHOW_TIMES } from "@/lib/constants";
+import { EVENT, PRICING, SHOW_TIMES } from "@/lib/constants";
+import { formatPkr } from "@/lib/format";
 import type { ShowAvailability } from "@/lib/slots";
 
 type ShowStepProps = {
@@ -41,7 +42,7 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
         Where are you boarding?
       </h2>
       <p className="text-center text-rz-cream/70 mb-6">
-        {`${EVENT.dateLabel} · ${EVENT.locationLabel}. Seats are shared across both pickups.`}
+        {`${EVENT.dateLabel} · ${EVENT.locationLabel}. Where you board sets the price.`}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -69,6 +70,9 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
                 {show.label}
               </span>
               <span className="text-xs text-rz-cream/60">{show.note}</span>
+              <span className="mt-1 font-display text-sm font-bold text-rz-cream/90">
+                {`Solo ${formatPkr(PRICING[show.id].single)}`}
+              </span>
 
               {live ? (
                 <span

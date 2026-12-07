@@ -1,4 +1,4 @@
-import { EVENT, EXPERIENCE, PRICING } from "./constants";
+import { EVENT, EXPERIENCE, INCLUDED, PRICING } from "./constants";
 
 export type EventStatus = "completed" | "booking_open" | "announced";
 
@@ -122,10 +122,13 @@ export const EVENTS: SiteEvent[] = [
     dateLabel: EVENT.dateLabel,
     timeLabel: EVENT.timeLabel,
     locationLabel: EVENT.locationLabel,
-    priceLabel: `PKR ${PRICING.single.toLocaleString(
+    priceLabel: `From PKR ${PRICING.islamabad.single.toLocaleString(
       "en-PK"
-    )} solo · PKR ${PRICING.couple.toLocaleString("en-PK")} for two`,
-    activities: EXPERIENCE.map((e) => `${e.emoji} ${e.label}`),
+    )} solo · from PKR ${PRICING.islamabad.duo.toLocaleString("en-PK")} for two`,
+    activities: [
+      ...EXPERIENCE.map((e) => `${e.emoji} ${e.label}`),
+      ...INCLUDED.map((i) => `${i.emoji} ${i.label}`),
+    ],
     status: "booking_open",
     accent: "from-hue-sky via-rz-purple-400 to-hue-mint",
     bookHref: "/book",

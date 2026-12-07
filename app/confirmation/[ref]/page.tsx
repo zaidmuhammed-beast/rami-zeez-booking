@@ -5,7 +5,7 @@ import { getBookingByRef } from "@/lib/bookings-server";
 import { generateQrDataUrl } from "@/lib/qr";
 import { daysUntil } from "@/lib/countdown";
 import { customerToBusinessLink } from "@/lib/whatsapp";
-import { EVENT, showTimeFull } from "@/lib/constants";
+import { EVENT, INCLUDED, showTimeFull } from "@/lib/constants";
 import { formatPkr } from "@/lib/format";
 import { getEarnedBadges } from "@/lib/badges";
 import { getSiteOrigin } from "@/lib/site-url";
@@ -100,6 +100,17 @@ export default async function ConfirmationPage({
             </div>
           )}
         </div>
+      </GlassCard>
+
+      <GlassCard className="p-6 mb-6">
+        <p className="font-semibold mb-3">Included:</p>
+        <ul className="space-y-1.5 text-sm text-rz-cream/80">
+          {INCLUDED.map((item) => (
+            <li key={item.label}>
+              {item.emoji} {item.label}
+            </li>
+          ))}
+        </ul>
       </GlassCard>
 
       <GlassCard className="p-6 mb-6">

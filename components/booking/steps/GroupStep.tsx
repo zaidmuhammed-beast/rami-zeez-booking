@@ -4,8 +4,15 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { UseFormReturn } from "react-hook-form";
 import type { BookingFormValues } from "@/lib/booking-schema";
-import { EVENT, GROUP_MEME, type GroupType } from "@/lib/constants";
+import {
+  EVENT,
+  GROUP_MEME,
+  INCLUDED,
+  showTimeLabel,
+  type GroupType,
+} from "@/lib/constants";
 import { computeTicket } from "@/lib/pricing";
+import { formatPkr } from "@/lib/format";
 
 const OPTIONS: { type: GroupType; emoji: string; label: string }[] = [
   { type: "single", emoji: "👤", label: "Just Me" },
@@ -22,6 +29,7 @@ export function GroupStep({ form, onNext }: GroupStepProps) {
   const { watch, setValue } = form;
   const groupType = watch("group_type");
   const numParticipants = watch("num_participants");
+  const showTime = watch("show_time");
   const [revealed, setRevealed] = useState(Boolean(groupType));
 
   function selectGroup(type: GroupType) {
@@ -33,7 +41,9 @@ export function GroupStep({ form, onNext }: GroupStepProps) {
   }
 
   const meme = groupType ? GROUP_MEME[groupType] : null;
-  const ticket = groupType ? computeTicket(groupType, numParticipants || 1) : null;
+  const ticket = groupType
+    ? computeTicket(groupType, numParticipants || 1, showTime)
+    : null;
 
   return (
     <div>
@@ -70,23 +80,25 @@ export function GroupStep({ form, onNext }: GroupStepProps) {
             transition={{ duration: 0.35 }}
             className="mt-6"
           >
-            <div className="glass rounded-2xl p-5 text-center">
-              <span className="text-3xl">{meme.emoji}</span>
-              <p className="mt-2 font-semibold">{meme.title}</p>
-            </div>
-
             {ticket && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.5 }}
-                className="mt-5 glass-strong rounded-2xl p-5"
-              >
-                <p className="font-semibold">{ticket.ticketType}</p>
-                <p className="text-xs text-rz-cream/60">
-                  ☕ Coffee · 🎸 Jam · 🎨 Activities · 📸 Photos
+              <div className="glass-strong rounded-2xl p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {meme.emoji} {ticket.ticketType}
+                    </p>
+                    <p className="text-xs text-rz-cream/60">
+                      {`${showTimeLabel(showTime)} pickup`}
+                    </p>
+                  </div>
+                  <span className="font-display text-xl font-extrabold text-rz-amber-400 shrink-0">
+                    {formatPkr(ticket.amount)}
+                  </span>
+                </div>
+                <p className="mt-3 text-xs text-rz-cream/60">
+                  {INCLUDED.map((item) => `${item.emoji} ${item.label}`).join(" · ")}
                 </p>
-              </motion.div>
+              </div>
             )}
 
             <motion.button

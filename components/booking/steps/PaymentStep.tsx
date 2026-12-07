@@ -2,7 +2,7 @@
 
 import type { UseFormReturn } from "react-hook-form";
 import type { BookingFormValues } from "@/lib/booking-schema";
-import { PAYMENT_METHODS } from "@/lib/constants";
+import { PAYMENT_METHODS, showTimeLabel } from "@/lib/constants";
 import { PAYMENT_ACCOUNTS } from "@/lib/payment-config";
 import { computeTicket } from "@/lib/pricing";
 import { formatPkr } from "@/lib/format";
@@ -30,7 +30,8 @@ export function PaymentStep({
   const groupType = watch("group_type");
   const numParticipants = watch("num_participants");
   const paymentMethod = watch("payment_method");
-  const ticket = computeTicket(groupType, numParticipants || 1);
+  const showTime = watch("show_time");
+  const ticket = computeTicket(groupType, numParticipants || 1, showTime);
   const account = paymentMethod ? PAYMENT_ACCOUNTS[paymentMethod] : null;
 
   return (
@@ -43,7 +44,12 @@ export function PaymentStep({
       </p>
 
       <div className="glass-strong rounded-2xl p-4 flex items-center justify-between mb-6">
-        <span className="font-semibold">{ticket.ticketType}</span>
+        <span className="font-semibold">
+          {ticket.ticketType}
+          <span className="block text-xs font-normal text-rz-cream/60">
+            {showTimeLabel(showTime)} pickup
+          </span>
+        </span>
         <span className="font-display text-lg font-bold text-rz-amber-400">
           {formatPkr(ticket.amount)}
         </span>

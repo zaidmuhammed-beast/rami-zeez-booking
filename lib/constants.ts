@@ -89,6 +89,13 @@ export const ROUTE = [
   "Dhani Waterfall",
 ] as const;
 
+/** What the pass covers, beyond the seat. */
+export const INCLUDED = [
+  { emoji: "🍳", label: "3 breakfasts" },
+  { emoji: "🍽", label: "2 dinners" },
+  { emoji: "☕", label: "Refreshments on the bus" },
+] as const;
+
 /** What we run on the way — the Rami ZeeZ bit of the trip. */
 export const EXPERIENCE = [
   { emoji: "💎", label: "Bedazzling" },
@@ -100,19 +107,32 @@ export const EXPERIENCE = [
   { emoji: "🏮", label: "Sky Lanterns" },
 ] as const;
 
-export const PRICING = {
-  single: 22500,
-  // Two travelling together, either way — a room for the pair.
-  duo: 53000,
-  couple: 53000,
+export type GroupType = "single" | "duo" | "couple";
+
+/**
+ * Prices depend on where you board — the Islamabad pickup skips the first
+ * leg, so it's cheaper. A duo is two single seats; a couple pays the
+ * couple rate.
+ */
+export const PRICING: Record<ShowTimeId, Record<GroupType, number>> = {
+  lahore: { single: 22500, duo: 45000, couple: 53000 },
+  islamabad: { single: 20000, duo: 40000, couple: 49000 },
 };
 
-export type GroupType = "single" | "duo" | "couple";
+/** What a pass costs from a given pickup. Unknown pickup falls back to Lahore. */
+export function pricingFor(pickup: string | null | undefined) {
+  return PRICING[(pickup as ShowTimeId) ?? "lahore"] ?? PRICING.lahore;
+}
+
+/** Cheapest seat on the trip, for "from PKR …" copy. */
+export const LOWEST_PRICE = Math.min(
+  ...Object.values(PRICING).map((tier) => tier.single)
+);
 
 export const GROUP_MEME: Record<GroupType, { emoji: string; title: string }> = {
   single: {
     emoji: "👤",
-    title: "Solo Harami Soul",
+    title: "Solo Traveller",
   },
   duo: {
     emoji: "👬",

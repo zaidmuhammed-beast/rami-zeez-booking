@@ -1,4 +1,4 @@
-import { EVENT, showTimeFull } from "./constants";
+import { EVENT, INCLUDED, showTimeFull } from "./constants";
 import type { Booking } from "./types";
 
 function toWaNumber(raw: string) {
@@ -26,6 +26,9 @@ Your booking has been confirmed.
 🚌 Your pickup: ${showTimeFull(booking.show_time)}
 📍 Where: ${EVENT.locationLabel}
 🎟 Ticket Type: ${booking.ticket_type}
+
+Included:
+${INCLUDED.map((i) => `${i.emoji} ${i.label}`).join("\n")}
 
 Bring:
 🪪 Your CNIC
