@@ -448,6 +448,20 @@ export default async function Home() {
         </p>
       </section>
 
+      {/* ------------------------------------------------------------ Next up */}
+      {inTheWorks.length > 0 && (
+        <section className="mx-auto max-w-5xl px-6 pb-12">
+          <h2 className="font-display text-sm uppercase tracking-[0.2em] text-rz-cream/50 mb-4 text-center">
+            Next up
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {inTheWorks.map((event) => (
+              <EventTile key={event.slug} event={event} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ---------------------------------------------------------- Final CTA */}
       <section className="mx-auto max-w-3xl px-6 pb-20 text-center">
         <GlassCard strong className="relative overflow-hidden p-8 sm:p-10">

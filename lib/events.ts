@@ -135,6 +135,28 @@ export const EVENTS: SiteEvent[] = [
     showSlots: true,
   },
   {
+    slug: "hook-and-loop",
+    emoji: "🧶",
+    name: "Hook & Loop",
+    tagline: "A cozy evening of crochet & acoustic tunes",
+    description:
+      "Two hours of crochet and live acoustic sets at L'espresso, with a drink of your choice in hand. Kits are provided and every skill level is welcome — turn up having never held a hook and you'll still leave with something you made.",
+    date: "2026-12-22",
+    dateLabel: "Tuesday, 22nd December 2026",
+    timeLabel: "4:00 PM – 6:00 PM",
+    locationLabel: "L'espresso, Islamabad",
+    priceLabel: "PKR 2,000 early bird (till 20 Dec) · PKR 2,200 after",
+    activities: [
+      "🧶 Crochet — kit provided",
+      "🎸 Acoustic tunes",
+      "☕ Drink of your choice",
+      "🌱 All skill levels welcome",
+      "🪑 20 seats only",
+    ],
+    status: "announced",
+    accent: "from-hue-coral to-hue-yellow",
+  },
+  {
     slug: "live-theater",
     emoji: "🎭",
     name: "Live Theater",

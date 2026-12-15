@@ -192,6 +192,25 @@ export default async function EventDetailPage({
                 </Link>
               </div>
             )}
+
+            {/* Dated, detailed, but not on sale yet — give them a way in. */}
+            {!past && !event.bookHref && (
+              <div className="mt-8 text-center">
+                <a
+                  href={businessChatLink(
+                    `Hi ${EVENT.brand}! Tell me when tickets for ${event.name} open 🔔`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary text-base"
+                >
+                  🔔 Tell me when tickets open
+                </a>
+                <p className="mt-3 text-sm text-rz-cream/55">
+                  Seats are limited and we announce here first.
+                </p>
+              </div>
+            )}
           </>
         )}
       </section>
