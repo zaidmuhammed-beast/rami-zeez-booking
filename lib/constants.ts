@@ -1,47 +1,41 @@
 export const EVENT = {
   brand: "Rami ZeeZ",
-  name: "Kashmir Tour",
-  tagline: "Four days through Neelum Valley",
-  // The trip runs 17–20 Dec; `date` is day one, `endDate` keeps it off the
-  // "past events" pile until it's actually over.
-  date: "2026-12-17",
-  endDate: "2026-12-20",
-  dateLabel: "17–20 December 2026",
-  dateShort: "17–20 Dec",
-  dayLabel: "Four days",
-  // Countdown runs to the Lahore departure.
-  startsAt: "2026-12-17T21:00:00+05:00",
-  timeLabel: "Departs 9:00 PM, 17 Dec",
-  locationLabel: "Neelum Valley, AJK",
-  // Seats on the trip, shared across both pickup points.
-  totalSlots: 40,
-  // Cosmetic badge only — there's no early-bird price on this one.
-  earlyBirdCutoff: "2026-12-10",
+  name: "Hook & Loop",
+  tagline: "A cozy evening of crochet & acoustic tunes",
+  date: "2026-12-22",
+  dateLabel: "Tuesday, 22nd December 2026",
+  dateShort: "22 Dec",
+  dayLabel: "Tuesday",
+  startsAt: "2026-12-22T16:00:00+05:00",
+  timeLabel: "4:00 PM – 6:00 PM",
+  locationLabel: "L'espresso, Islamabad",
+  // Limited seating at the café.
+  totalSlots: 20,
+  // Early-bird pricing runs to the end of 20 Dec in Pakistan; after that the
+  // regular price applies, enforced server-side in lib/pricing.ts.
+  earlyBirdEndsAt: "2026-12-21T00:00:00+05:00",
+  earlyBirdLabel: "20th December",
+  earlyBirdShort: "20 Dec",
+  regularFromLabel: "21st December",
+  regularFromShort: "21 Dec",
   metaBlurb:
-    "Muzaffarabad, Kutton, Keran, Sharda, Kel and Arangkel, with bedazzling, canvas painting, board games, a movie night and sky lanterns along the way.",
+    "Two hours of crochet and live acoustic sets, kit provided, with a drink of your choice in hand.",
   whatsappBusinessNumber:
     process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER || "923397777234",
   whatsappBusinessDisplay: "+92 339 7777 234",
 };
 
 /**
- * Where guests board. Seats are capped by the trip rather than the pickup
- * point, so both carry the full count and lib/slots.ts enforces the total.
+ * The sittings guests can book. There's only one this time, so the booking
+ * flow skips the picker and selects it for them.
  */
 export const SHOW_TIMES = [
   {
-    id: "lahore",
-    label: "Lahore",
-    emoji: "🚌",
-    note: "17 Dec, 9:00 PM",
-    capacity: 40,
-  },
-  {
-    id: "islamabad",
-    label: "Islamabad",
-    emoji: "🚐",
-    note: "18 Dec, around 5:00 AM",
-    capacity: 40,
+    id: "main",
+    label: "4:00 PM – 6:00 PM",
+    emoji: "🧶",
+    note: "One sitting, 20 seats",
+    capacity: 20,
   },
 ] as const;
 
@@ -67,67 +61,34 @@ export function showTimeNote(id: string | null | undefined) {
   return SHOW_TIMES.find((s) => s.id === id)?.note ?? "";
 }
 
-/** "Lahore — 17 Dec, 9:00 PM", for confirmations and WhatsApp. */
+/** "4:00 PM – 6:00 PM — One sitting", for confirmations and WhatsApp. */
 export function showTimeFull(id: string | null | undefined) {
   const show = SHOW_TIMES.find((s) => s.id === id);
   return show ? `${show.label} — ${show.note}` : (id ?? "—");
 }
 
-/** Where the bus goes, in order. */
-export const ROUTE = [
-  "Murree Expressway",
-  "Kohala",
-  "AJK",
-  "Muzaffarabad",
-  "Patikka Waterfall",
-  "Kutton",
-  "Keran",
-  "Dowarian",
-  "Sharda",
-  "Kel",
-  "Arangkel",
-  "Dhani Waterfall",
-] as const;
-
-/** What the pass covers, beyond the seat. */
+/** What the ticket covers, beyond the seat. */
 export const INCLUDED = [
-  { emoji: "🍳", label: "3 breakfasts" },
-  { emoji: "🍽", label: "2 dinners" },
-  { emoji: "☕", label: "Refreshments on the bus" },
-] as const;
-
-/** What we run on the way — the Rami ZeeZ bit of the trip. */
-export const EXPERIENCE = [
-  { emoji: "💎", label: "Bedazzling" },
-  { emoji: "🎨", label: "Canvas Painting" },
-  { emoji: "💌", label: "Heart to Heart" },
-  { emoji: "🎲", label: "Board Games" },
-  { emoji: "🎬", label: "Movie Night" },
-  { emoji: "🪩", label: "Social Music Night" },
-  { emoji: "🏮", label: "Sky Lanterns" },
+  { emoji: "🧶", label: "Crochet kit provided" },
+  { emoji: "☕", label: "Drink of your choice" },
+  { emoji: "🎸", label: "Live acoustic set" },
 ] as const;
 
 export type GroupType = "single" | "duo" | "couple";
 
-/**
- * Prices depend on where you board — the Islamabad pickup skips the first
- * leg, so it's cheaper. A duo is two single seats; a couple pays the
- * couple rate.
- */
-export const PRICING: Record<ShowTimeId, Record<GroupType, number>> = {
-  lahore: { single: 22500, duo: 45000, couple: 53000 },
-  islamabad: { single: 20000, duo: 40000, couple: 49000 },
-};
+export const PRICING_TIERS = {
+  earlyBird: { single: 2000, duo: 4000, couple: 4000 },
+  regular: { single: 2200, duo: 4400, couple: 4400 },
+} as const;
 
-/** What a pass costs from a given pickup. Unknown pickup falls back to Lahore. */
-export function pricingFor(pickup: string | null | undefined) {
-  return PRICING[(pickup as ShowTimeId) ?? "lahore"] ?? PRICING.lahore;
+export function isEarlyBird(at: Date | string | number = Date.now()) {
+  return new Date(at).getTime() < new Date(EVENT.earlyBirdEndsAt).getTime();
 }
 
-/** Cheapest seat on the trip, for "from PKR …" copy. */
-export const LOWEST_PRICE = Math.min(
-  ...Object.values(PRICING).map((tier) => tier.single)
-);
+/** Prices as they stand at `at` — early-bird before the cutoff, regular after. */
+export function pricing(at: Date | string | number = Date.now()) {
+  return isEarlyBird(at) ? PRICING_TIERS.earlyBird : PRICING_TIERS.regular;
+}
 
 export const GROUP_MEME: Record<GroupType, { emoji: string; title: string }> = {
   single: {
@@ -171,7 +132,7 @@ export const RELATIONSHIP_DURATIONS = [
 export const BADGES = {
   earlyBird: { emoji: "💜", label: "Early Bird" },
   coffeeLover: { emoji: "☕", label: "Coffee Lover" },
-  explorer: { emoji: "🏔", label: "Explorer" },
+  maker: { emoji: "🧶", label: "Maker" },
   coupleGoals: { emoji: "❤️", label: "Couple Goals" },
   quizChampion: { emoji: "👑", label: "Quiz Champion" },
 };

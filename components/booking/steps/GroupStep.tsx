@@ -42,7 +42,7 @@ export function GroupStep({ form, onNext }: GroupStepProps) {
 
   const meme = groupType ? GROUP_MEME[groupType] : null;
   const ticket = groupType
-    ? computeTicket(groupType, numParticipants || 1, showTime)
+    ? computeTicket(groupType, numParticipants || 1)
     : null;
 
   return (
@@ -88,7 +88,7 @@ export function GroupStep({ form, onNext }: GroupStepProps) {
                       {meme.emoji} {ticket.ticketType}
                     </p>
                     <p className="text-xs text-rz-cream/60">
-                      {`${showTimeLabel(showTime)} pickup`}
+                      {showTimeLabel(showTime)}
                     </p>
                   </div>
                   <span className="font-display text-xl font-extrabold text-rz-amber-400 shrink-0">

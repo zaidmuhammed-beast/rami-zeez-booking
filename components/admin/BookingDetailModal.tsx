@@ -83,7 +83,7 @@ export function BookingDetailModal({ booking, onClose }: BookingDetailModalProps
               <Field label="Phone" value={booking.primary_phone} />
               <Field label="WhatsApp" value={booking.primary_whatsapp} />
               <Field label="Instagram" value={booking.primary_instagram} />
-              <Field label="Pickup" value={showTimeFull(booking.show_time)} />
+              <Field label="Sitting" value={showTimeFull(booking.show_time)} />
               <Field label="Group Type" value={booking.group_type} />
               <Field label="Participants" value={booking.num_participants} />
             </div>

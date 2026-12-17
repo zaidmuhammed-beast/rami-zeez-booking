@@ -76,11 +76,11 @@ export default async function ConfirmationPage({
 
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-rz-cream/60">📅 Dates</span>
+            <span className="text-rz-cream/60">📅 Date</span>
             <span className="font-semibold">{EVENT.dateLabel}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-rz-cream/60">🚌 Your pickup</span>
+            <span className="text-rz-cream/60">⏰ Time</span>
             <span className="font-semibold text-right">
               {showTimeFull(booking.show_time)}
             </span>
@@ -118,12 +118,11 @@ export default async function ConfirmationPage({
         <ul className="space-y-1.5 text-sm text-rz-cream/80">
           {booking.group_type === "couple" && <li>❤️ Your Partner</li>}
           {booking.group_type === "duo" && <li>👬 Your Buddy</li>}
-          <li>🪪 Your CNIC</li>
-          <li>🧥 Warm clothes — it&apos;s December up there</li>
+          <li>🙌 Just yourself — kits are on us</li>
           <li>🎉 Good Vibes</li>
         </ul>
         <p className="mt-4 text-xs text-rz-cream/50">
-          {`📍 ${EVENT.locationLabel} — exact pickup point shared before we leave.`}
+          {`📍 ${EVENT.locationLabel} — directions shared before the evening.`}
         </p>
       </GlassCard>
 

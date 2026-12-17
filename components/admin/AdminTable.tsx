@@ -88,7 +88,7 @@ export function AdminTable({ initialBookings }: AdminTableProps) {
           <thead>
             <tr className="text-left text-rz-cream/60 border-b border-white/10">
               <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Pickup</th>
+              <th className="px-4 py-3 font-medium">Sitting</th>
               <th className="px-4 py-3 font-medium">Ticket</th>
               <th className="px-4 py-3 font-medium">Paid</th>
               <th className="px-4 py-3 font-medium">Coffee</th>

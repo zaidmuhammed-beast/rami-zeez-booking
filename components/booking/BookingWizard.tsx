@@ -21,7 +21,7 @@ export function BookingWizard() {
   const firstStep = SINGLE_SESSION ? 1 : 0;
   const stepLabels = SINGLE_SESSION
     ? ["Vibe", "You", "Payment"]
-    : ["Pickup", "Vibe", "You", "Payment"];
+    : ["Sitting", "Vibe", "You", "Payment"];
   const [step, setStep] = useState(firstStep);
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [screenshotError, setScreenshotError] = useState<string | null>(null);
@@ -68,11 +68,7 @@ export function BookingWizard() {
       return;
     }
 
-    const ticket = computeTicket(
-      values.group_type,
-      values.num_participants,
-      values.show_time
-    );
+    const ticket = computeTicket(values.group_type, values.num_participants);
 
     setIsSubmitting(true);
     try {

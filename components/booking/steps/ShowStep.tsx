@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useWatch } from "react-hook-form";
 import type { BookingFormValues } from "@/lib/booking-schema";
-import { EVENT, PRICING, SHOW_TIMES } from "@/lib/constants";
+import { EVENT, SHOW_TIMES, pricing } from "@/lib/constants";
 import { formatPkr } from "@/lib/format";
 import type { ShowAvailability } from "@/lib/slots";
 
@@ -39,10 +39,10 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
   return (
     <div>
       <h2 className="font-display text-2xl font-bold text-center mb-1">
-        Where are you boarding?
+        Pick your sitting
       </h2>
       <p className="text-center text-rz-cream/70 mb-6">
-        {`${EVENT.dateLabel} · ${EVENT.locationLabel}. Where you board sets the price.`}
+        {`${EVENT.dateLabel} · ${EVENT.locationLabel}.`}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -71,7 +71,7 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
               </span>
               <span className="text-xs text-rz-cream/60">{show.note}</span>
               <span className="mt-1 font-display text-sm font-bold text-rz-cream/90">
-                {`Solo ${formatPkr(PRICING[show.id].single)}`}
+                {`Solo ${formatPkr(pricing().single)}`}
               </span>
 
               {live ? (
@@ -100,7 +100,7 @@ export function ShowStep({ form, onNext }: ShowStepProps) {
 
       {pickedShow && !pickedShow.soldOut && pickedShow.remaining <= 5 && (
         <p className="mt-4 text-center text-sm text-rz-amber-400">
-          {`🔥 Only ${pickedShow.remaining} seats left on the trip.`}
+          {`🔥 Only ${pickedShow.remaining} seats left.`}
         </p>
       )}
 

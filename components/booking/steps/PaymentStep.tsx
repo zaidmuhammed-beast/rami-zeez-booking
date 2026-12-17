@@ -31,7 +31,7 @@ export function PaymentStep({
   const numParticipants = watch("num_participants");
   const paymentMethod = watch("payment_method");
   const showTime = watch("show_time");
-  const ticket = computeTicket(groupType, numParticipants || 1, showTime);
+  const ticket = computeTicket(groupType, numParticipants || 1);
   const account = paymentMethod ? PAYMENT_ACCOUNTS[paymentMethod] : null;
 
   return (
@@ -47,7 +47,7 @@ export function PaymentStep({
         <span className="font-semibold">
           {ticket.ticketType}
           <span className="block text-xs font-normal text-rz-cream/60">
-            {showTimeLabel(showTime)} pickup
+            {showTimeLabel(showTime)}
           </span>
         </span>
         <span className="font-display text-lg font-bold text-rz-amber-400">
